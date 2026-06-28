@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRCK™ — The Singular Brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0A0A0A;
+  --red:#C1440E;
+  --red-dark:#8B2E07;
+  --red-light:#E05520;
+  --gold:#C9A84C;
+  --gold-light:#E8C86A;
+  --cream:#F5F0E8;
+  --gray:#3A3530;
+  --gray-light:#6B6560;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--black);
+  color:var(--cream);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:9999;
+  opacity:.4;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  padding:1.5rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(to bottom,rgba(10,10,10,0.9),transparent);
+  backdrop-filter:blur(0px);
+  transition:backdrop-filter .3s,background .3s;
+}
+nav.scrolled{
+  backdrop-filter:blur(16px);
+  background:rgba(10,10,10,0.85);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;
+  font-weight:700;
+  letter-spacing:.3em;
+  color:var(--cream);
+  text-decoration:none;
+}
+.nav-logo span{color:var(--red)}
+.nav-cta{
+  background:var(--red);
+  color:var(--cream);
+  border:none;
+  padding:.6rem 1.6rem;
+  font-family:'DM Sans',sans-serif;
+  font-size:.8rem;
+  font-weight:500;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s,transform .15s;
+}
+.nav-cta:hover{background:var(--red-light);transform:scale(1.03)}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  padding:6rem 2rem 4rem;
+}
+.hero-eyebrow{
+  font-family:'DM Sans',sans-serif;
+  font-size:.7rem;
+  font-weight:500;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:1.5rem;
+  opacity:0;
+  animation:fadeUp .8s .2s forwards;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.5rem,10vw,9rem);
+  font-weight:300;
+  line-height:1;
+  text-align:center;
+  letter-spacing:-.02em;
+  color:var(--cream);
+  opacity:0;
+  animation:fadeUp .8s .4s forwards;
+}
+.hero-title em{
+  font-style:italic;
+  color:var(--red);
+}
+.hero-subtitle{
+  font-size:.95rem;
+  font-weight:300;
+  color:var(--gray-light);
+  margin-top:1.5rem;
+  letter-spacing:.08em;
+  text-align:center;
+  max-width:440px;
+  opacity:0;
+  animation:fadeUp .8s .6s forwards;
+  line-height:1.7;
+}
+
+/* ── 3D BRICK SCENE ── */
+#brick-scene{
+  width:320px;height:220px;
+  perspective:800px;
+  cursor:grab;
+  margin:3rem auto 2rem;
+  opacity:0;
+  animation:fadeUp .8s .8s forwards;
+  user-select:none;
+}
+#brick-scene:active{cursor:grabbing}
+#brick-wrap{
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transform:rotateX(-20deg) rotateY(30deg);
+  transition:transform .05s linear;
+  position:relative;
+}
+.face{
+  position:absolute;
+  transform-style:preserve-3d;
+}
+/* Main brick: 200px wide, 80px tall, 100px deep */
+.b-front {width:200px;height:80px;background:#C1440E;transform:translateX(-100px) translateY(-40px) translateZ(50px);}
+.b-back  {width:200px;height:80px;background:#8B2E07;transform:translateX(-100px) translateY(-40px) translateZ(-50px) rotateY(180deg);}
+.b-left  {width:100px;height:80px;background:#A0350B;transform:translateX(-100px) translateY(-40px) rotateY(-90deg);}
+.b-right {width:100px;height:80px;background:#A0350B;transform:translateX(100px) translateY(-40px) rotateY(90deg);}
+.b-top   {width:200px;height:100px;background:#D4541A;transform:translateX(-100px) translateY(-40px) rotateX(90deg);}
+.b-bottom{width:200px;height:100px;background:#7A2806;transform:translateX(-100px) translateY(40px) rotateX(-90deg);}
+
+/* Mortar lines on front face */
+.b-front::before,.b-front::after{
+  content:'';position:absolute;
+  background:rgba(0,0,0,.2);
+}
+.b-front::before{width:100%;height:2px;top:38%;left:0}
+.b-front::after{width:2px;height:100%;top:0;left:50%}
+
+/* Top texture */
+.b-top::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,.04) 0px,
+    rgba(255,255,255,.04) 1px,
+    transparent 1px,
+    transparent 20px
+  );
+}
+
+.brick-shadow{
+  width:200px;height:20px;
+  background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,transparent 70%);
+  margin:0 auto;
+  transform:translateY(-10px);
+  opacity:0;
+  animation:fadeUp .8s .9s forwards;
+}
+.drag-hint{
+  text-align:center;
+  font-size:.7rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  opacity:0;
+  animation:fadeUp .6s 1.2s forwards;
+}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-cue{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  opacity:0;animation:fadeUp .6s 1.4s forwards;
+}
+.scroll-cue span{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray-light)}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gray-light),transparent);animation:scrollPulse 2s infinite}
+
+/* ── SECTIONS GENERAL ── */
+section{padding:8rem 2rem;max-width:1200px;margin:0 auto}
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal{
+  opacity:0;
+  transform:translateY(50px);
+  transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* ── MARQUEE ── */
+.marquee-wrap{
+  overflow:hidden;
+  padding:1.5rem 0;
+  border-top:1px solid rgba(201,168,76,.15);
+  border-bottom:1px solid rgba(201,168,76,.15);
+  margin:0;
+  width:100vw;
+  position:relative;left:50%;transform:translateX(-50%);
+}
+.marquee-track{
+  display:flex;
+  gap:3rem;
+  width:max-content;
+  animation:marquee 20s linear infinite;
+  white-space:nowrap;
+}
+.marquee-item{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;
+  font-weight:300;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  display:flex;align-items:center;gap:1.5rem;
+}
+.marquee-dot{width:4px;height:4px;border-radius:50%;background:var(--red);flex-shrink:0}
+
+/* ── STATS ── */
+#specs{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:2px;
+  background:rgba(201,168,76,.1);
+  border:1px solid rgba(201,168,76,.15);
+  max-width:1000px;
+  margin:0 auto;
+}
+.stat-box{
+  background:var(--black);
+  padding:3rem 2rem;
+  text-align:center;
+  transition:background .3s;
+}
+.stat-box:hover{background:rgba(193,68,14,.08)}
+.stat-number{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.5rem;
+  font-weight:300;
+  color:var(--cream);
+  line-height:1;
+}
+.stat-unit{
+  font-size:1.2rem;
+  color:var(--red);
+  vertical-align:super;
+  font-weight:300;
+}
+.stat-label{
+  font-size:.7rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  margin-top:.75rem;
+}
+
+/* ── FEATURE PANELS ── */
+.feature-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:2rem;
+  margin-top:4rem;
+}
+@media(max-width:700px){.feature-grid{grid-template-columns:1fr}}
+.feature-card{
+  border:1px solid rgba(255,255,255,.06);
+  padding:2.5rem;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s,transform .3s;
+  cursor:default;
+}
+.feature-card::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--red);
+  opacity:0;
+  transition:opacity .3s;
+}
+.feature-card:hover{
+  border-color:rgba(193,68,14,.4);
+  transform:translateY(-4px);
+}
+.feature-card:hover::before{opacity:.04}
+.feature-card-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:.85rem;
+  color:var(--red);
+  letter-spacing:.15em;
+  margin-bottom:1rem;
+  display:block;
+}
+.feature-card h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.7rem;
+  font-weight:400;
+  margin-bottom:.75rem;
+  color:var(--cream);
+  position:relative;
+}
+.feature-card p{
+  font-size:.85rem;
+  line-height:1.8;
+  color:var(--gray-light);
+  position:relative;
+}
+
+/* ── SECTION TITLES ── */
+.section-label{
+  font-size:.7rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:1rem;
+  display:block;
+}
+.section-heading{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,5vw,4.5rem);
+  font-weight:300;
+  line-height:1.1;
+  color:var(--cream);
+}
+.section-heading em{
+  font-style:italic;
+  color:var(--red);
+}
+.section-body{
+  font-size:.9rem;
+  line-height:1.9;
+  color:var(--gray-light);
+  max-width:500px;
+  margin-top:1.5rem;
+}
+
+/* ── MINI GAME ── */
+#game-section{
+  padding:8rem 2rem;
+  text-align:center;
+  background:linear-gradient(to bottom,var(--black),#110a08,var(--black));
+  width:100vw;
+  position:relative;left:50%;transform:translateX(-50%);
+}
+#game-section .inner{max-width:700px;margin:0 auto}
+#game-canvas-wrap{
+  position:relative;
+  margin:3rem auto;
+  width:340px;height:340px;
+}
+#game-brick{
+  width:180px;height:90px;
+  background:var(--red);
+  border-radius:3px;
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  cursor:pointer;
+  box-shadow:6px 6px 0 var(--red-dark);
+  transition:transform .08s;
+  display:flex;align-items:center;justify-content:center;
+  user-select:none;
+}
+#game-brick::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 45px),repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 22px)}
+#game-brick:active{transform:translate(-48%,-48%) scale(.97)}
+.crack{
+  position:absolute;
+  top:50%;left:50%;
+  pointer-events:none;
+  font-size:1.4rem;
+  transform:translate(-50%,-50%);
+  color:rgba(0,0,0,.35);
+  font-family:'Cormorant Garamond',serif;
+}
+#hit-count{
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;
+  font-weight:300;
+  color:var(--cream);
+  line-height:1;
+}
+#hit-label{
+  font-size:.7rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  margin-top:.5rem;
+}
+#game-message{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--gold);
+  min-height:2rem;
+  margin-top:1rem;
+  transition:opacity .3s;
+}
+.particle{
+  position:fixed;
+  width:6px;height:6px;
+  border-radius:1px;
+  background:var(--red);
+  pointer-events:none;
+  z-index:9000;
+  animation:particleFly var(--dur,.8s) ease-out forwards;
+}
+@keyframes particleFly{
+  0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(0)}
+}
+#invincibility-bar-wrap{
+  width:200px;margin:1.5rem auto 0;
+  height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;
+}
+#invincibility-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  border-radius:2px;
+  transition:width .1s;
+}
+#invincibility-label{
+  font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gray-light);margin-top:.5rem;
+}
+
+/* ── TESTIMONIALS ── */
+.testimonials{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;
+  margin-top:3rem;
+}
+.testimonial{
+  border:1px solid rgba(255,255,255,.07);
+  padding:2rem;
+  position:relative;
+}
+.testimonial::before{
+  content:'\201C';
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;
+  color:var(--red);
+  opacity:.3;
+  position:absolute;top:-.5rem;left:1rem;
+  line-height:1;
+}
+.testimonial-text{
+  font-size:.9rem;
+  line-height:1.8;
+  color:var(--gray-light);
+  font-style:italic;
+  margin-bottom:1.2rem;
+}
+.testimonial-author{
+  font-size:.7rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+
+/* ── PURCHASE SECTION ── */
+#purchase{
+  padding:10rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+#purchase::before{
+  content:'';
+  position:absolute;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(193,68,14,.12) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.price-display{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(4rem,12vw,10rem);
+  font-weight:300;
+  color:var(--cream);
+  line-height:1;
+  margin:2rem 0 1rem;
+}
+.price-display sup{
+  font-size:.35em;
+  vertical-align:super;
+  color:var(--gold);
+}
+.price-note{
+  font-size:.75rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--gray-light);
+  margin-bottom:3rem;
+}
+.btn-purchase{
+  background:var(--red);
+  color:var(--cream);
+  border:none;
+  padding:1.2rem 4rem;
+  font-family:'DM Sans',sans-serif;
+  font-size:.85rem;
+  font-weight:500;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s,transform .15s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.btn-purchase::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transform:translateX(-100%);
+  transition:transform .5s;
+}
+.btn-purchase:hover{
+  background:var(--red-light);
+  transform:scale(1.04);
+  box-shadow:0 0 40px rgba(193,68,14,.4);
+}
+.btn-purchase:hover::after{transform:translateX(100%)}
+.guarantee{
+  margin-top:2rem;
+  font-size:.75rem;
+  color:var(--gray-light);
+  letter-spacing:.08em;
+}
+.guarantee span{color:var(--gold)}
+
+/* ── FOOTER ── */
+footer{
+  padding:3rem 2rem;
+  border-top:1px solid rgba(255,255,255,.06);
+  display:flex;justify-content:space-between;align-items:center;
+  max-width:1200px;margin:0 auto;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;
+  font-weight:700;
+  letter-spacing:.3em;
+  color:var(--cream);
+}
+.footer-brand span{color:var(--red)}
+.footer-note{
+  font-size:.72rem;
+  color:var(--gray-light);
+  letter-spacing:.08em;
+}
+
+/* ── PARALLAX PARTICLES ── */
+#particles{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:1;
+  overflow:hidden;
+}
+.dust{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(193,68,14,.25);
+  animation:drift linear infinite;
+}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes scrollPulse{
+  0%,100%{opacity:.4;transform:scaleY(1)}
+  50%{opacity:1;transform:scaleY(1.15)}
+}
+@keyframes marquee{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+@keyframes drift{
+  0%{transform:translate(0,0) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  90%{opacity:.5}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--dr));opacity:0}
+}
+@keyframes brickShake{
+  0%,100%{transform:translate(-50%,-50%) rotate(0)}
+  20%{transform:translate(-48%,-52%) rotate(-3deg)}
+  40%{transform:translate(-52%,-48%) rotate(3deg)}
+  60%{transform:translate(-48%,-52%) rotate(-2deg)}
+  80%{transform:translate(-52%,-50%) rotate(2deg)}
+}
+@keyframes brickRestore{
+  0%{transform:translate(-50%,-50%) scale(.9);opacity:.5}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient particles -->
+<div id="particles"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-logo" href="#"><span>B</span>RCK™</a>
+  <button class="nav-cta" onclick="document.getElementById('purchase').scrollIntoView({behavior:'smooth'})">Acquire Now</button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <p class="hero-eyebrow">Limited Edition · Artisanal · One Per Customer</p>
+  <h1 class="hero-title">The Only<br><em>Brick</em><br>You Need</h1>
+  <p class="hero-subtitle">Millennia of geological craft. Zero compromises. A single object that defines permanence in a disposable world.</p>
+
+  <div id="brick-scene" title="Drag to rotate the brick">
+    <div id="brick-wrap">
+      <div class="face b-front"></div>
+      <div class="face b-back"></div>
+      <div class="face b-left"></div>
+      <div class="face b-right"></div>
+      <div class="face b-top"></div>
+      <div class="face b-bottom"></div>
+    </div>
+  </div>
+  <div class="brick-shadow"></div>
+  <p class="drag-hint">↔ Drag to inspect</p>
+
+  <div class="scroll-cue">
+    <span>Discover</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- ══ SPECS ══ -->
+<section style="padding:7rem 2rem">
+  <div style="text-align:center;margin-bottom:4rem">
+    <span class="section-label reveal">Provenance &amp; Specifications</span>
+    <h2 class="section-heading reveal reveal-delay-1">Engineered by<br><em>the Earth itself</em></h2>
+  </div>
+  <div id="specs">
+    <div class="stat-box reveal">
+      <div class="stat-number"><span class="stat-unit">~</span>4,000</div>
+      <div class="stat-label">Years of brick mastery</div>
+    </div>
+    <div class="stat-box reveal reveal-delay-1">
+      <div class="stat-number">2<span class="stat-unit">kg</span></div>
+      <div class="stat-label">Precisely weighted</div>
+    </div>
+    <div class="stat-box reveal reveal-delay-2">
+      <div class="stat-number">1</div>
+      <div class="stat-label">Color. No distractions.</div>
+    </div>
+    <div class="stat-box reveal reveal-delay-3">
+      <div class="stat-number">∞</div>
+      <div class="stat-label">Conversations started</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<section style="padding:4rem 2rem 8rem;max-width:1100px;margin:0 auto">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
+    <div>
+      <span class="section-label reveal">Why BRCK™</span>
+      <h2 class="section-heading reveal reveal-delay-1">Not a product.<br><em>A statement.</em></h2>
+      <p class="section-body reveal reveal-delay-2">In a world of Bluetooth earbuds that die in three hours and phones that bend in pockets, the BRCK™ has remained unchanged for 4,000 years. That is not stubbornness. That is perfection.</p>
+    </div>
+    <div class="feature-grid" style="margin-top:0">
+      <div class="feature-card reveal">
+        <span class="feature-card-num">I</span>
+        <h3>Indestructible</h3>
+        <p>Fired at 1,000°C. Your relationship status has changed more times than this brick's composition.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <span class="feature-card-num">II</span>
+        <h3>Zero Latency</h3>
+        <p>No loading screens. No updates. No subscription. The brick is simply — there.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <span class="feature-card-num">III</span>
+        <h3>Offline First</h3>
+        <p>Works without Wi-Fi, power, or a compatible device. Revolutionary in 2025.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <span class="feature-card-num">IV</span>
+        <h3>Sustainably Mined</h3>
+        <p>Clay. Fire. Time. A carbon footprint that predates the concept of carbon footprints.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MINI GAME ══ -->
+<div id="game-section">
+  <div class="inner">
+    <span class="section-label reveal" style="color:var(--gold)">Interactive Proof of Resilience</span>
+    <h2 class="section-heading reveal reveal-delay-1" style="text-align:center">Try to <em>break it.</em><br>We dare you.</h2>
+    <p class="section-body reveal reveal-delay-2" style="margin:1rem auto 0;text-align:center">Click the brick as many times as you want. It will not break. It will regenerate. It will outlast your frustration.</p>
+
+    <div id="game-canvas-wrap" class="reveal">
+      <div id="game-brick" onclick="hitBrick(event)" role="button" aria-label="Click to try to break the brick" tabindex="0" onkeydown="if(event.key==='Enter')hitBrick(event)">
+        <span class="crack" id="crack-display"></span>
+      </div>
+    </div>
+
+    <div id="hit-count">0</div>
+    <div id="hit-label">attempts to destroy</div>
+    <div id="game-message">It awaits your fury.</div>
+
+    <div id="invincibility-bar-wrap">
+      <div id="invincibility-bar"></div>
+    </div>
+    <div id="invincibility-label">Invincibility meter</div>
+  </div>
+</div>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section style="padding:8rem 2rem;max-width:1100px;margin:0 auto">
+  <span class="section-label reveal">Social Proof</span>
+  <h2 class="section-heading reveal reveal-delay-1">What the <em>converted</em> say</h2>
+  <div class="testimonials">
+    <div class="testimonial reveal">
+      <p class="testimonial-text">"I placed it on my desk at work. Three colleagues asked where I bought it. Two are now on the waitlist."</p>
+      <span class="testimonial-author">— Ikaika T., Honolulu · Senior UX Designer</span>
+    </div>
+    <div class="testimonial reveal reveal-delay-1">
+      <p class="testimonial-text">"My therapist said I needed something grounding. Nothing is more grounding than the literal ground."</p>
+      <span class="testimonial-author">— Zara M., Berlin · Existential Architect</span>
+    </div>
+    <div class="testimonial reveal reveal-delay-2">
+      <p class="testimonial-text">"My last phone lasted 14 months. The BRCK™ outlasted the Roman Empire. The math is clear."</p>
+      <span class="testimonial-author">— Kenji O., Osaka · Materials Enthusiast</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PURCHASE ══ -->
+<section id="purchase">
+  <span class="section-label reveal" style="display:block;text-align:center">Acquire Your BRCK™</span>
+  <h2 class="section-heading reveal reveal-delay-1" style="text-align:center">One object.<br><em>Infinite presence.</em></h2>
+  <div class="price-display reveal reveal-delay-2"><sup>$</sup>299</div>
+  <p class="price-note reveal reveal-delay-3">Free gravel-class shipping · Arrives heavy · As intended</p>
+  <div class="reveal reveal-delay-4">
+    <button class="btn-purchase" onclick="purchaseFlow()">Add to Life — $299</button>
+    <p class="guarantee">30-day return policy · <span>Though no one has ever returned one.</span></p>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-brand"><span>B</span>RCK™</div>
+  <div class="footer-note">© 2025 BRCK™ International. One brick. One truth.</div>
+  <div class="footer-note">Made with clay · fired with ambition</div>
+</footer>
+
+<script>
+// ── PARTICLES ──
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    d.className='dust';
+    const s=Math.random()*4+2;
+    d.style.cssText=`
+      width:${s}px;height:${s}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dx:${(Math.random()-.5)*200}px;
+      --dy:${-Math.random()*300-50}px;
+      --dr:${(Math.random()-.5)*360}deg;
+      animation-duration:${Math.random()*8+6}s;
+      animation-delay:${Math.random()*8}s;
+    `;
+    c.appendChild(d);
+  }
+})();
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',scrollY>80);
+});
+
+// ── 3D BRICK DRAG ──
+(function(){
+  const scene=document.getElementById('brick-scene');
+  const wrap=document.getElementById('brick-wrap');
+  let isDragging=false,lastX=0,lastY=0,rotX=-20,rotY=30;
+  let velX=0,velY=0,animId;
+
+  function update(){
+    wrap.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+
+  function autoSpin(){
+    if(!isDragging){
+      rotY+=.3;
+      velX*=.95;velY*=.95;
+      rotX+=velY;rotY+=velX;
+    }
+    update();
+    animId=requestAnimationFrame(autoSpin);
+  }
+  autoSpin();
+
+  scene.addEventListener('mousedown',e=>{isDragging=true;lastX=e.clientX;lastY=e.clientY;scene.style.cursor='grabbing';cancelAnimationFrame(animId)});
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    velX=dx*.3;velY=dy*.3;
+    rotY+=dx*.5;rotX-=dy*.5;
+    rotX=Math.max(-60,Math.min(60,rotX));
+    lastX=e.clientX;lastY=e.clientY;
+    update();
+  });
+  window.addEventListener('mouseup',()=>{
+    if(!isDragging)return;
+    isDragging=false;scene.style.cursor='grab';
+    autoSpin();
+  });
+
+  // Touch
+  scene.addEventListener('touchstart',e=>{isDragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;cancelAnimationFrame(animId)},{passive:true});
+  window.addEventListener('touchmove',e=>{
+    if(!isDragging)return;
+    const dx=e.touches[0].clientX-lastX,dy=e.touches[0].clientY-lastY;
+    velX=dx*.3;velY=dy*.3;
+    rotY+=dx*.5;rotX-=dy*.5;
+    rotX=Math.max(-60,Math.min(60,rotX));
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+    update();
+  },{passive:true});
+  window.addEventListener('touchend',()=>{isDragging=false;autoSpin()});
+})();
+
+// ── SCROLL REVEALS ──
+(function(){
+  const els=document.querySelectorAll('.reveal');
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+  },{threshold:.12});
+  els.forEach(el=>io.observe(el));
+})();
+
+// ── MARQUEE POPULATE ──
+(function(){
+  const items=['Crafted since 3000 BC','Zero moving parts','Timeless design','Geologically certified','Brutally permanent','Sustainably heavy','No firmware required','Drop-proof at all altitudes'];
+  const track=document.getElementById('marqueeTrack');
+  // Duplicate for seamless loop
+  [1,2].forEach(()=>{
+    items.forEach(txt=>{
+      const el=document.createElement('div');
+      el.className='marquee-item';
+      el.innerHTML=`<span class="marquee-dot"></span>${txt}`;
+      track.appendChild(el);
+    });
+  });
+})();
+
+// ── MINI GAME ──
+let hitCount=0;
+const crack_stages=['','·','··','✕','✕✕','💥'];
+const messages=[
+  'It awaits your fury.',
+  'Is that all you have?',
+  'Still standing. Barely embarrassed.',
+  'You are getting tired. It is not.',
+  'The brick has felt nothing.',
+  'Your anger is its sunshine.',
+  'It has survived civilisations.',
+  'Archaeologists will find this brick.',
+  'You cannot break what was made to last.',
+  'The brick is becoming stronger.',
+  'It feels sorry for you. Almost.',
+  'Rest. The brick will wait.',
+  'This is actually good for it.',
+];
+
+function spawnParticles(x,y){
+  for(let i=0;i<10;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const angle=Math.random()*Math.PI*2;
+    const dist=Math.random()*80+30;
+    p.style.cssText=`
+      left:${x}px;top:${y}px;
+      --tx:${Math.cos(angle)*dist}px;
+      --ty:${Math.sin(angle)*dist}px;
+      --rot:${(Math.random()-.5)*360}deg;
+      --dur:${Math.random()*.4+.4}s;
+      background:${Math.random()>.5?'#C1440E':'#C9A84C'};
+    `;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+}
+
+function hitBrick(e){
+  hitCount++;
+  document.getElementById('hit-count').textContent=hitCount;
+
+  // Particles
+  const rect=document.getElementById('game-brick').getBoundingClientRect();
+  spawnParticles(rect.left+rect.width/2,rect.top+rect.height/2);
+
+  // Crack visual
+  const stage=Math.min(Math.floor(hitCount/5),5);
+  document.getElementById('crack-display').textContent=crack_stages[stage]||'';
+
+  // Shake
+  const gb=document.getElementById('game-brick');
+  gb.style.animation='none';
+  void gb.offsetWidth;
+  gb.style.animation='brickShake .3s ease';
+
+  // Auto-restore after 5 hits
+  if(hitCount%10===0){
+    gb.style.background='var(--gold)';
+    setTimeout(()=>{
+      gb.style.background='var(--red)';
+      document.getElementById('crack-display').textContent='';
+      gb.style.animation='brickRestore .5s ease';
+    },400);
+  }
+
+  // Progress bar
+  const pct=((hitCount%25)/25)*100;
+  document.getElementById('invincibility-bar').style.width=pct+'%';
+
+  // Message
+  const msg=messages[Math.min(Math.floor(hitCount/3),messages.length-1)];
+  const msgEl=document.getElementById('game-message');
+  msgEl.style.opacity=0;
+  setTimeout(()=>{msgEl.textContent=msg;msgEl.style.opacity=1;},150);
+}
+
+// ── PURCHASE ──
+function purchaseFlow(){
+  const btn=document.querySelector('.btn-purchase');
+  btn.textContent='Processing your commitment...';
+  btn.style.background='var(--gold)';
+  btn.style.color='var(--black)';
+  setTimeout(()=>{
+    btn.textContent='Order Placed. Brick Incoming.';
+    btn.style.background='#2a6e2a';
+  },1800);
+  setTimeout(()=>{
+    btn.textContent='Add to Life — $299';
+    btn.style.background='var(--red)';
+    btn.style.color='var(--cream)';
+  },5000);
+}
+</script>
+</body>
+</html>
